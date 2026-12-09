@@ -1,18 +1,21 @@
 
-const admin = require('firebase-admin');
+const { initializeApp, cert } = require('firebase-admin/app');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+const { getAuth } = require('firebase-admin/auth');
 
 const serviceAccount = require('./serviceAccountKey.json');
 
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount)
+// Inicializar Firebase Admin
+const app = initializeApp({
+  credential: cert(serviceAccount)
 });
 
-const db = admin.firestore();
-const auth = admin.auth();
+const db = getFirestore(app);
+const auth = getAuth(app);
 
 async function migrarUsuarios() {
 
-  console.log('Iniciando migración de clientes...');
+  console.log('Iniciando migración de clientes...\n');
 
   const usuariosRef = db.collection('usuarios');
   const snapshot = await usuariosRef.get();
@@ -30,58 +33,60 @@ async function migrarUsuarios() {
       continue;
     }
 
-    // Evitar migrar cuentas que ya tienen UID
+    // Evitar duplicaciones
     if (usuario.uid) {
       omitidos++;
+      console.log('Ya migrado:', usuario.username);
       continue;
     }
 
     if (!usuario.username || !usuario.password) {
-      console.log('Datos incompletos:', documento.id);
       errores++;
+      console.log('Datos incompletos:', documento.id);
       continue;
     }
 
     try {
 
-      // Crear cuenta en Firebase Authentication
+      // Crear usuario en Firebase Authentication
       const nuevoUsuario = await auth.createUser({
         email: usuario.username,
         password: usuario.password
       });
 
-      // Vincular UID y eliminar contraseña antigua
+      // Actualizar documento existente
       await documento.ref.update({
         uid: nuevoUsuario.uid,
-        password: admin.firestore.FieldValue.delete()
+        password: FieldValue.delete()
       });
 
       migrados++;
 
-      console.log('Migrado:', usuario.username);
+      console.log('Migrado correctamente:', usuario.username);
 
     } catch (error) {
+
+      errores++;
 
       console.error(
         'Error migrando:',
         usuario.username,
-        error.message
+        error.code || error.message
       );
-
-      errores++;
     }
   }
 
-  console.log('-----------------------------');
-  console.log('Migración finalizada');
+  console.log('\n================================');
+  console.log('RESUMEN DE MIGRACIÓN');
+  console.log('================================');
   console.log('Migrados:', migrados);
   console.log('Omitidos:', omitidos);
   console.log('Errores:', errores);
+  console.log('================================');
 }
 
 migrarUsuarios()
-  .then(() => process.exit(0))
   .catch(error => {
     console.error('Error general:', error);
-    process.exit(1);
+    process.exitCode = 1;
   });

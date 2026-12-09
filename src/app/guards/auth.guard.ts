@@ -1,3 +1,4 @@
+
 import { CanActivateFn } from '@angular/router';
 import { inject } from '@angular/core';
 import { ToastService } from '../services/toast.service';
@@ -13,9 +14,7 @@ export const authGuard: CanActivateFn = async () => {
     const confirmado = await toast.solicitarInicioSesion();
 
     if (confirmado) {
-      window.dispatchEvent(
-        new CustomEvent('abrir-auth')
-      );
+      window.dispatchEvent(new Event('abrir-auth'));
     }
 
     return false;

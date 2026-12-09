@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { Authentication } from '../authentication/authentication';
 import { filter } from 'rxjs/operators';
 import { ToastService } from '../../services/toast.service';
+import { Auth, signOut } from '@angular/fire/auth';
 
 type UserRole =
   | 'admin'
@@ -40,15 +41,17 @@ export class Header implements OnInit {
   constructor(
     private router: Router,
     private el: ElementRef<HTMLElement>,
-    private toast: ToastService
+    private toast: ToastService,
+    private auth: Auth
   ) {}
 
   ngOnInit(): void {
     this.cargarUsuario();
 
     window.addEventListener('abrir-auth', () => {
-      this.abrirAuth();
-    });
+    this.mostrarAuth = true;
+    this.mostrarCalendario = false;
+  });
 
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
@@ -134,11 +137,26 @@ export class Header implements OnInit {
       ['veterinario', 'recepcionista', 'asistente'].includes(this.user.rol);
   }
 
-  logout(): void {
-    localStorage.removeItem('user');
-    window.dispatchEvent(new Event('usuario-actualizado'));
-    this.user = null;
-    this.router.navigate(['/']).then(() => window.location.reload());
+  // Cerrar sesión en Firebase Authentication y localStorage
+  async logout(): Promise<void> {
+    try {
+      await signOut(this.auth);
+
+      localStorage.removeItem('user');
+
+      window.dispatchEvent(new Event('usuario-actualizado'));
+
+      this.user = null;
+      this.menuAbierto = false;
+
+      await this.router.navigate(['/']);
+
+      window.location.reload();
+
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+      this.toast.error('No se pudo cerrar la sesión. Inténtalo nuevamente.');
+    }
   }
 
   abrirAuth(): void {
