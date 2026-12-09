@@ -1,1 +1,157 @@
-<p>gestion_personal works!</p>
+
+<div class="gestion-container">
+
+  <div class="encabezado">
+    <div>
+      <h1>Gestión del personal</h1>
+      <p>Registra y administra los trabajadores de Huellitas Programadoras.</p>
+    </div>
+  </div>
+
+  <section class="formulario-card">
+    <h2>{{ editando ? 'Editar trabajador' : 'Registrar nuevo trabajador' }}</h2>
+
+    <form (ngSubmit)="guardarTrabajador()">
+
+      <div class="form-grid">
+
+        <div class="campo">
+          <label>Nombre completo</label>
+          <input
+            type="text"
+            name="nombre"
+            [(ngModel)]="nombre"
+            placeholder="Ingrese el nombre completo"
+            required>
+        </div>
+
+        <div class="campo">
+          <label>Correo electrónico</label>
+          <input
+            type="email"
+            name="correo"
+            [(ngModel)]="correo"
+            placeholder="trabajador@correo.com"
+            [disabled]="editando"
+            required>
+        </div>
+
+        <div class="campo" *ngIf="!editando">
+          <label>Contraseña</label>
+          <input
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Mínimo 6 caracteres, letras y números"
+            required>
+        </div>
+
+        <div class="campo">
+          <label>Rol del trabajador</label>
+          <select name="rol" [(ngModel)]="rol" required>
+            <option *ngFor="let item of roles" [value]="item.value">
+              {{ item.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label>Salario mensual (S/)</label>
+          <input
+            type="number"
+            name="salario"
+            [(ngModel)]="salario"
+            min="0"
+            step="0.01"
+            placeholder="Ejemplo: 1500.00"
+            required>
+        </div>
+
+      </div>
+
+      <div class="acciones-formulario">
+        <button
+          type="submit"
+          class="btn-guardar"
+          [disabled]="cargandoFormulario">
+          {{ cargandoFormulario ? 'Procesando...' : (editando ? 'Guardar cambios' : 'Registrar trabajador') }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          *ngIf="editando"
+          (click)="limpiarFormulario()">
+          Cancelar edición
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <section class="tabla-card">
+    <div class="tabla-encabezado">
+      <h2>Personal registrado</h2>
+      <button type="button" class="btn-actualizar" (click)="cargarTrabajadores()">
+        Actualizar lista
+      </button>
+    </div>
+
+    <p *ngIf="cargandoLista">Cargando información...</p>
+
+    <div class="tabla-scroll" *ngIf="!cargandoLista">
+      <table>
+        <thead>
+          <tr>
+            <th>Trabajador</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Salario</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let trabajador of trabajadores">
+            <td>{{ trabajador.name }}</td>
+            <td>{{ trabajador.email }}</td>
+            <td>{{ trabajador.rol | titlecase }}</td>
+            <td>S/ {{ trabajador.salario | number:'1.2-2' }}</td>
+
+            <td>
+              <span [class.activo]="trabajador.estado"
+                    [class.inactivo]="!trabajador.estado">
+                {{ trabajador.estado ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+
+            <td class="acciones-tabla">
+              <button
+                type="button"
+                class="btn-editar"
+                (click)="editarTrabajador(trabajador)">
+                Editar
+              </button>
+
+              <button
+                type="button"
+                [class.btn-desactivar]="trabajador.estado"
+                [class.btn-activar]="!trabajador.estado"
+                (click)="cambiarEstado(trabajador)">
+                {{ trabajador.estado ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="trabajadores.length === 0">
+            <td colspan="6" class="sin-datos">
+              No hay trabajadores registrados.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>

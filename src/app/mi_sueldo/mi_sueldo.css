@@ -1,0 +1,137 @@
+
+.sueldo-container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 35px 25px;
+  color: #263238;
+}
+
+.sueldo-encabezado {
+  margin-bottom: 25px;
+}
+
+.sueldo-encabezado h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.sueldo-encabezado p {
+  color: #718096;
+}
+
+.sueldo-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
+}
+
+.perfil {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.perfil-icono {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #d9f2ed;
+  color: #087c74;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.perfil h2 {
+  margin: 0 0 5px;
+  font-size: 21px;
+}
+
+.perfil p {
+  margin: 0 0 8px;
+  color: #718096;
+}
+
+.rol {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #e0f2f1;
+  color: #087c74;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.separador {
+  height: 1px;
+  background: #edf0f2;
+  margin: 25px 0;
+}
+
+.salario-informacion {
+  text-align: center;
+  padding: 20px 10px;
+}
+
+.salario-informacion p {
+  color: #718096;
+  margin-bottom: 10px;
+}
+
+.salario-informacion h2 {
+  font-size: 38px;
+  color: #087c74;
+  margin: 0 0 10px;
+}
+
+.salario-informacion span {
+  font-size: 13px;
+  color: #718096;
+}
+
+.estado-laboral {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: #087c45;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.indicador {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.cargando,
+.mensaje-error {
+  padding: 20px;
+  border-radius: 10px;
+  background: #fff;
+  text-align: center;
+}
+
+.mensaje-error {
+  color: #b42318;
+  background: #fee4e2;
+}
+
+@media (max-width: 600px) {
+  .sueldo-container {
+    padding: 20px 15px;
+  }
+
+  .sueldo-card {
+    padding: 20px;
+  }
+
+  .salario-informacion h2 {
+    font-size: 30px;
+  }
+}

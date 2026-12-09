@@ -6,7 +6,7 @@ import { Admin } from './admin/admin';
 import {Citas} from './citas/citas'
 import { Historial } from './historial/historial';
 import { Expediente } from './expediente/expediente';
-import { authGuard } from './guards/auth.guard';
+import { authGuard, roleGuard } from './guards/auth.guard';
 import { Adopcion } from './adopcion/adopcion';
 import { DarEnAdopcion } from './adopcion/dar-en-adopcion/dar-en-adopcion';
 import { AdopcionesAdmin } from './adopciones-admin/adopciones-admin';
@@ -26,18 +26,20 @@ export const routes: Routes = [
 
   { path: 'expediente/:id', component: Expediente },
 
-  // Gestión de personal: administrador
+  // Gestión de personal: solo administrador
   {
     path: 'gestion_personal',
     component: GestionPersonal,
-    canActivate: [authGuard]
+    canActivate: [roleGuard(['admin'])]
   },
 
-  // Consulta de sueldo: trabajadores
+  // Consulta de sueldo: solo trabajadores
   {
     path: 'mi_sueldo',
     component: MiSueldo,
-    canActivate: [authGuard]
+    canActivate: [
+      roleGuard(['veterinario', 'recepcionista', 'asistente'])
+    ]
   },
   
   { 

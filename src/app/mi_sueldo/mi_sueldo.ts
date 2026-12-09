@@ -1,11 +1,104 @@
-import { Component } from '@angular/core';
+
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import {
+  Firestore,
+  doc,
+  getDoc
+} from '@angular/fire/firestore';
+
+import { Auth } from '@angular/fire/auth';
+import { onAuthStateChanged, Unsubscribe } from 'firebase/auth';
+
+interface DatosSueldo {
+  name: string;
+  email: string;
+  rol: string;
+  salario: number;
+  estado: boolean;
+}
 
 @Component({
   selector: 'app-mi-sueldo',
-  imports: [],
-  templateUrl: './mi-sueldo.html',
-  styleUrl: './mi-sueldo.css'
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './mi_sueldo.html',
+  styleUrls: ['./mi_sueldo.css']
 })
-export class MiSueldo {
+export class MiSueldo implements OnInit, OnDestroy {
 
+  private firestore = inject(Firestore);
+  private auth = inject(Auth);
+
+  private cancelarObservador?: Unsubscribe;
+
+  trabajador: DatosSueldo | null = null;
+  cargando = true;
+  error = '';
+
+  ngOnInit(): void {
+    this.cancelarObservador = onAuthStateChanged(
+      this.auth,
+      async usuario => {
+        if (!usuario) {
+          this.trabajador = null;
+          this.error = 'Debes iniciar sesión para consultar tu sueldo.';
+          this.cargando = false;
+          return;
+        }
+
+        await this.cargarSueldo(usuario.uid);
+      }
+    );
+  }
+
+  async cargarSueldo(uid: string): Promise<void> {
+    this.cargando = true;
+    this.error = '';
+
+    try {
+      const referencia = doc(this.firestore, 'usuarios', uid);
+      const resultado = await getDoc(referencia);
+
+      if (!resultado.exists()) {
+        this.error = 'No se encontró tu información laboral.';
+        return;
+      }
+
+      const datos = resultado.data();
+
+      if (
+        !['veterinario', 'recepcionista', 'asistente'].includes(
+          datos['rol']
+        )
+      ) {
+        this.error = 'No tienes un perfil de trabajador habilitado.';
+        return;
+      }
+
+      if (datos['estado'] === false) {
+        this.error = 'Tu cuenta laboral se encuentra desactivada.';
+        return;
+      }
+
+      this.trabajador = {
+        name: datos['name'] || '',
+        email: datos['email'] || datos['username'] || '',
+        rol: datos['rol'] || '',
+        salario: Number(datos['salario'] || 0),
+        estado: datos['estado'] !== false
+      };
+
+    } catch (error) {
+      console.error('Error al consultar sueldo:', error);
+      this.error = 'No se pudo consultar tu información salarial.';
+    } finally {
+      this.cargando = false;
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.cancelarObservador?.();
+  }
 }

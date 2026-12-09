@@ -1,1 +1,46 @@
-<p>mi-sueldo works!</p>
+
+<div class="sueldo-container">
+
+  <div class="sueldo-encabezado">
+    <h1>Mi sueldo</h1>
+    <p>Consulta tu información laboral y remuneración mensual.</p>
+  </div>
+
+  <div class="cargando" *ngIf="cargando">
+    Consultando tu información...
+  </div>
+
+  <div class="mensaje-error" *ngIf="!cargando && error">
+    {{ error }}
+  </div>
+
+  <section class="sueldo-card" *ngIf="!cargando && trabajador">
+
+    <div class="perfil">
+      <div class="perfil-icono">
+        {{ trabajador.name.charAt(0).toUpperCase() }}
+      </div>
+
+      <div>
+        <h2>{{ trabajador.name }}</h2>
+        <p>{{ trabajador.email }}</p>
+        <span class="rol">{{ trabajador.rol | titlecase }}</span>
+      </div>
+    </div>
+
+    <div class="separador"></div>
+
+    <div class="salario-informacion">
+      <p>Tu salario mensual</p>
+      <h2>S/ {{ trabajador.salario | number:'1.2-2' }}</h2>
+      <span>Remuneración registrada en el sistema</span>
+    </div>
+
+    <div class="estado-laboral">
+      <span class="indicador"></span>
+      Cuenta laboral activa
+    </div>
+
+  </section>
+
+</div>
