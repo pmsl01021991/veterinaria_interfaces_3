@@ -1,137 +1,1137 @@
 
 .sueldo-container {
-  max-width: 1000px;
-  margin: auto;
-  padding: 35px 25px;
-  color: #263238;
+  --verde: #16866b;
+  --verde-oscuro: #116b57;
+  --texto: #24364a;
+  --gris: #82909f;
+  --borde: #e9eef1;
+
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 32px 28px 45px;
+  color: var(--texto);
+  font-family: inherit;
 }
 
-.sueldo-encabezado {
-  margin-bottom: 25px;
-}
-
-.sueldo-encabezado h1 {
-  font-size: 28px;
-  margin-bottom: 8px;
-}
-
-.sueldo-encabezado p {
-  color: #718096;
-}
-
-.sueldo-card {
-  background: #fff;
-  border-radius: 16px;
-  padding: 30px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
-}
-
-.perfil {
+/* ENCABEZADO */
+.pagina-header {
+  position: relative;
+  overflow: hidden;
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 18px;
+  padding: 10px 0 28px;
 }
 
-.perfil-icono {
-  width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  background: #d9f2ed;
-  color: #087c74;
+.breadcrumb {
   display: flex;
+  gap: 10px;
   align-items: center;
-  justify-content: center;
-  font-size: 26px;
-  font-weight: 700;
-}
-
-.perfil h2 {
-  margin: 0 0 5px;
-  font-size: 21px;
-}
-
-.perfil p {
-  margin: 0 0 8px;
-  color: #718096;
-}
-
-.rol {
-  display: inline-block;
-  padding: 5px 10px;
-  border-radius: 20px;
-  background: #e0f2f1;
-  color: #087c74;
   font-size: 12px;
-  font-weight: 700;
+  color: #9aa5b1;
+  margin-bottom: 22px;
 }
 
-.separador {
-  height: 1px;
-  background: #edf0f2;
-  margin: 25px 0;
+.breadcrumb strong {
+  color: var(--verde);
 }
 
-.salario-informacion {
-  text-align: center;
-  padding: 20px 10px;
+.breadcrumb-separador {
+  color: #c3ccd3;
 }
 
-.salario-informacion p {
-  color: #718096;
-  margin-bottom: 10px;
-}
-
-.salario-informacion h2 {
-  font-size: 38px;
-  color: #087c74;
-  margin: 0 0 10px;
-}
-
-.salario-informacion span {
-  font-size: 13px;
-  color: #718096;
-}
-
-.estado-laboral {
+.titulo-principal {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  gap: 17px;
+}
+
+.titulo-icono {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  color: var(--verde);
+  background: #e8f5f0;
+}
+
+.titulo-icono svg {
+  width: 29px;
+  height: 29px;
+}
+
+.titulo-principal h1 {
+  font-size: 27px;
+  font-weight: 800;
+  margin: 0 0 7px;
+  letter-spacing: -.6px;
+}
+
+.titulo-principal p {
+  color: var(--gris);
+  font-size: 13px;
+  margin: 0;
+}
+
+.header-decoracion {
+  width: 125px;
+  height: 125px;
+  position: absolute;
+  right: 20px;
+  top: 10px;
+  border-radius: 50%;
+  background: #f0f8f5;
+  display: grid;
+  place-items: center;
+  color: #b4ded0;
+  opacity: .8;
+}
+
+.header-decoracion svg {
+  width: 55px;
+  height: 55px;
+}
+
+/* BIENVENIDA */
+.bienvenida {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 26px 32px;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #153e4d, #167d68);
+  color: white;
+  margin-bottom: 23px;
+  overflow: hidden;
+}
+
+.bienvenida::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  right: 65px;
+  top: -130px;
+  border: 35px solid rgba(255,255,255,.06);
+  border-radius: 50%;
+}
+
+.bienvenida-etiqueta {
+  color: #bce8d8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.bienvenida h2 {
+  font-size: 23px;
+  margin: 9px 0 6px;
+  font-weight: 750;
+}
+
+.bienvenida p {
+  color: #d4e8e2;
+  font-size: 13px;
+  margin: 0;
+}
+
+.bienvenida-icono {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.13);
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+
+.bienvenida-icono svg {
+  width: 39px;
+  height: 39px;
+}
+
+/* TARJETAS DE RESUMEN */
+.resumen-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 23px;
+}
+
+.salario-card,
+.resumen-card {
+  min-width: 0;
+  min-height: 210px;
+  border-radius: 18px;
+  padding: 23px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(35, 55, 75, .035);
+}
+
+.salario-card {
+  background: linear-gradient(135deg, #e6f6ef, #f3faf7);
+  border: 1px solid #d9eee4;
+}
+
+.salario-card-superior {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.salario-icono {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: white;
+  color: var(--verde);
+}
+
+.salario-icono svg {
+  width: 24px;
+  height: 24px;
+}
+
+.salario-periodo {
+  color: #668b7d;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .8px;
+}
+
+.salario-titulo {
+  color: #55766a;
+  font-size: 13px;
+  margin: 22px 0 4px;
+}
+
+.salario-card h2 {
+  color: #11785d;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 850;
+  margin: 0;
+  letter-spacing: -1px;
+  position: relative;
+  z-index: 1;
+  overflow-wrap: anywhere;
+}
+
+.salario-card h2 span {
+  font-size: 20px;
+}
+
+.salario-footer {
+  display: flex;
   align-items: center;
   gap: 8px;
-  color: #087c45;
-  font-weight: 600;
+  color: #719085;
+  font-size: 10px;
+  margin-top: 17px;
+  position: relative;
+  z-index: 1;
+}
+
+.salario-indicador,
+.punto-activo,
+.punto-cargo {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #21aa77;
+}
+
+.salario-decoracion {
+  position: absolute;
+  right: 15px;
+  bottom: -22px;
+  font-size: 110px;
+  font-weight: 900;
+  color: rgba(22,134,107,.055);
+  transform: rotate(-15deg);
+}
+
+.resumen-card {
+  background: white;
+  border: 1px solid var(--borde);
+}
+
+.resumen-icono {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  margin-bottom: 18px;
+}
+
+.resumen-icono svg {
+  width: 24px;
+  height: 24px;
+}
+
+.estado-icono {
+  background: #eaf7ef;
+  color: #209768;
+}
+
+.cargo-icono {
+  background: #edf1fc;
+  color: #5574bd;
+}
+
+.resumen-etiqueta {
+  display: block;
+  color: #9aa5b1;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.resumen-card h3 {
+  font-size: 20px;
+  color: #2b4053;
+  margin: 8px 0 6px;
+  font-weight: 800;
+}
+
+.resumen-card p {
+  font-size: 11px;
+  color: #8995a2;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.resumen-pie {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #259568;
+  font-size: 10px;
+  font-weight: 700;
+  margin-top: 17px;
+}
+
+.cargo-pie {
+  color: #6079b9;
+}
+
+.punto-cargo {
+  background: #6785d0;
+}
+
+/* PANEL DE INFORMACIÓN */
+.panel-informacion {
+  background: white;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  padding: 27px;
+  box-shadow: 0 5px 20px rgba(35,55,75,.035);
+  margin-bottom: 20px;
+}
+
+.panel-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 23px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.seccion-etiqueta {
+  color: var(--verde);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.panel-titulo h2 {
+  color: #2b3e51;
+  font-size: 18px;
+  margin: 7px 0 5px;
+  font-weight: 800;
+}
+
+.panel-titulo p {
+  color: #919daa;
+  font-size: 12px;
+  margin: 0;
+}
+
+.panel-titulo-icono {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: #eff7f4;
+  color: var(--verde);
+  border-radius: 13px;
+}
+
+.panel-titulo-icono svg {
+  width: 25px;
+  height: 25px;
+}
+
+/* DATOS */
+.datos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 22px;
+}
+
+.dato-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 17px;
+  border: 1px solid #edf0f3;
+  background: #fcfdfd;
+  border-radius: 13px;
+  transition: .2s ease;
+  min-width: 0;
+}
+
+.dato-item:hover {
+  border-color: #b9dfd1;
+  background: #f7fbf9;
+  transform: translateY(-2px);
+}
+
+.dato-icono {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  display: grid;
+  place-items: center;
+  color: var(--verde);
+  background: #eaf5f1;
+  border-radius: 12px;
+}
+
+.dato-icono svg {
+  width: 22px;
+  height: 22px;
+}
+
+.dato-contenido {
+  min-width: 0;
+}
+
+.dato-contenido span {
+  display: block;
+  color: #909ba7;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.dato-contenido strong {
+  display: block;
+  color: #34475a;
+  font-size: 13px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.dato-contenido .texto-activo {
+  color: #18845f;
+}
+
+/* SEGURIDAD */
+.seguridad-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  background: #f1f6fc;
+  border: 1px solid #e2ebf5;
+  padding: 19px 22px;
+  border-radius: 15px;
+  margin-bottom: 28px;
+}
+
+.seguridad-icono {
+  width: 47px;
+  height: 47px;
+  min-width: 47px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  color: #5275ac;
+  background: #e1ebf8;
+}
+
+.seguridad-icono svg {
+  width: 25px;
+  height: 25px;
+}
+
+.seguridad-card > div:nth-child(2) {
+  flex: 1;
+}
+
+.seguridad-card h3 {
+  color: #345276;
+  font-size: 13px;
+  margin: 0 0 5px;
+}
+
+.seguridad-card p {
+  color: #7e91a9;
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.seguridad-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #3978a7;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.seguridad-check svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* PIE */
+.sueldo-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 20px 4px 0;
+  border-top: 1px solid var(--borde);
+}
+
+.footer-marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-huella {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--verde);
+  background: #eaf5f1;
+  border-radius: 12px;
+}
+
+.footer-huella svg {
+  width: 23px;
+  height: 23px;
+}
+
+.footer-marca strong,
+.footer-marca span:last-child {
+  display: block;
+}
+
+.footer-marca strong {
+  font-size: 12px;
+  color: #42566a;
+}
+
+.footer-marca div span {
+  color: #9ba6b1;
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.footer-derechos {
+  color: #9ba6b1;
+  font-size: 10px;
+}
+
+/* CARGANDO */
+.cargando {
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: #84929e;
   font-size: 13px;
 }
 
-.indicador {
-  width: 9px;
-  height: 9px;
+.spinner {
+  width: 37px;
+  height: 37px;
+  border: 4px solid #e4f1ec;
+  border-top-color: var(--verde);
   border-radius: 50%;
-  background: #16a34a;
+  animation: girar .8s linear infinite;
 }
 
-.cargando,
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+/* ERROR */
 .mensaje-error {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #fff2f1;
+  color: #ba4242;
+  border: 1px solid #f4d8d5;
+  border-radius: 14px;
   padding: 20px;
-  border-radius: 10px;
-  background: #fff;
-  text-align: center;
 }
 
-.mensaje-error {
-  color: #b42318;
-  background: #fee4e2;
+.mensaje-error svg {
+  width: 27px;
+  height: 27px;
+  min-width: 27px;
+}
+
+.mensaje-error strong {
+  font-size: 13px;
+}
+
+.mensaje-error p {
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .resumen-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .salario-card {
+    grid-column: span 2;
+  }
 }
 
 @media (max-width: 600px) {
   .sueldo-container {
-    padding: 20px 15px;
+    padding: 22px 15px 35px;
   }
 
-  .sueldo-card {
-    padding: 20px;
+  .header-decoracion {
+    width: 75px;
+    height: 75px;
+    right: -12px;
+    top: 25px;
   }
 
-  .salario-informacion h2 {
-    font-size: 30px;
+  .header-decoracion svg {
+    width: 35px;
+    height: 35px;
+  }
+
+  .titulo-principal {
+    gap: 12px;
+  }
+
+  .titulo-icono {
+    width: 48px;
+    height: 48px;
+  }
+
+  .titulo-principal h1 {
+    font-size: 21px;
+  }
+
+  .titulo-principal p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .bienvenida {
+    padding: 22px 19px;
+  }
+
+  .bienvenida h2 {
+    font-size: 19px;
+  }
+
+  .bienvenida p {
+    max-width: 230px;
+    line-height: 1.5;
+  }
+
+  .bienvenida-icono {
+    width: 52px;
+    height: 52px;
+  }
+
+  .resumen-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .salario-card {
+    grid-column: auto;
+  }
+
+  .resumen-card {
+    min-height: 185px;
+  }
+
+  .datos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-informacion {
+    padding: 19px;
+  }
+
+  .seguridad-card {
+    align-items: flex-start;
+    padding: 17px;
+  }
+
+  .seguridad-check {
+    display: none;
+  }
+
+  .sueldo-footer {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
+
+
+/* =========================================
+   TARJETAS INTERACTIVAS Y DECORACIÓN ANIMAL
+========================================= */
+
+/* Animación general de las tarjetas */
+.salario-card,
+.resumen-card,
+.dato-item,
+.seguridad-card {
+  transition:
+    transform .35s ease,
+    box-shadow .35s ease,
+    border-color .35s ease;
+  cursor: default;
+}
+
+/* Elevación al pasar el mouse */
+.salario-card:hover,
+.resumen-card:hover,
+.dato-item:hover,
+.seguridad-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 16px 32px rgba(30, 75, 65, .12);
+  border-color: #b8dfd1;
+}
+
+/* Iconos con movimiento */
+.salario-icono,
+.resumen-icono,
+.dato-icono,
+.seguridad-icono {
+  transition: transform .35s ease, background .35s ease;
+}
+
+.salario-card:hover .salario-icono,
+.resumen-card:hover .resumen-icono,
+.dato-item:hover .dato-icono,
+.seguridad-card:hover .seguridad-icono {
+  transform: scale(1.12) rotate(-7deg);
+}
+
+/* Brillo suave en la tarjeta del salario */
+.salario-card {
+  isolation: isolate;
+}
+
+.salario-card::before {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  right: -75px;
+  top: -85px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .42);
+  transition: transform .5s ease;
+  z-index: -1;
+}
+
+.salario-card:hover::before {
+  transform: scale(1.5);
+}
+
+/* Huellitas decorativas en la bienvenida */
+.bienvenida {
+  isolation: isolate;
+}
+
+.bienvenida::before {
+  content: "🐾";
+  position: absolute;
+  right: 145px;
+  bottom: -20px;
+  font-size: 90px;
+  opacity: .09;
+  transform: rotate(-25deg);
+  transition: transform .5s ease;
+  z-index: -1;
+}
+
+.bienvenida:hover::before {
+  transform: rotate(0deg) scale(1.2);
+}
+
+/* Decoración animal en tarjetas de resumen */
+.resumen-card {
+  isolation: isolate;
+}
+
+.resumen-card::after {
+  content: "🐾";
+  position: absolute;
+  right: 12px;
+  bottom: -14px;
+  font-size: 65px;
+  opacity: .045;
+  transform: rotate(-20deg);
+  z-index: -1;
+  transition: all .4s ease;
+}
+
+.resumen-card:hover::after {
+  opacity: .12;
+  transform: rotate(0deg) scale(1.2);
+}
+
+/* Huellitas en el panel personal */
+.panel-informacion {
+  position: relative;
+  overflow: hidden;
+}
+
+.panel-informacion::after {
+  content: "🐾";
+  position: absolute;
+  right: 25px;
+  top: 18px;
+  font-size: 45px;
+  opacity: .045;
+  pointer-events: none;
+}
+
+/* Animación de las tarjetas de información */
+.dato-item:hover {
+  background: #f5fbf8;
+}
+
+.dato-item:hover .dato-icono {
+  border-radius: 15px;
+}
+
+/* Tarjeta de seguridad */
+.seguridad-card:hover {
+  background: #eaf2fc;
+}
+
+/* Animación de entrada */
+@keyframes aparecerTarjeta {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.salario-card,
+.resumen-card,
+.panel-informacion,
+.seguridad-card {
+  animation: aparecerTarjeta .55s ease both;
+}
+
+.resumen-card:nth-child(2) {
+  animation-delay: .08s;
+}
+
+.resumen-card:nth-child(3) {
+  animation-delay: .16s;
+}
+
+/* Accesibilidad: reducir movimiento si está configurado */
+@media (prefers-reduced-motion: reduce) {
+  .salario-card,
+  .resumen-card,
+  .dato-item,
+  .seguridad-card,
+  .salario-icono,
+  .resumen-icono,
+  .dato-icono,
+  .seguridad-icono {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* En pantallas táctiles no forzar efectos hover */
+@media (hover: none) {
+  .salario-card:hover,
+  .resumen-card:hover,
+  .dato-item:hover,
+  .seguridad-card:hover {
+    transform: none;
+  }
+}
+
+
+/* =====================================
+   IDENTIDAD VISUAL VETERINARIA
+===================================== */
+
+.bienvenida {
+  min-height: 190px;
+  position: relative;
+  padding: 30px 35px;
+  background: linear-gradient(110deg, #153f4d, #16866b);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.bienvenida-texto {
+  position: relative;
+  z-index: 3;
+  max-width: 65%;
+}
+
+.bienvenida-sello {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 15px;
+  color: #d1f2e5;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bienvenida-sello span {
+  color: #ffb5b5;
+  font-size: 16px;
+}
+
+.mascotas-ilustracion {
+  position: absolute;
+  right: 35px;
+  bottom: -8px;
+  width: 280px;
+  height: 175px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+}
+
+.mascota-perro,
+.mascota-gato {
+  width: 125px;
+  height: 145px;
+  transition: transform .4s ease;
+  transform-origin: bottom center;
+}
+
+.mascota-gato {
+  margin-left: -15px;
+}
+
+.mascota-perro svg,
+.mascota-gato svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 7px 5px rgba(0,0,0,.12));
+}
+
+.bienvenida:hover .mascota-perro {
+  transform: translateY(-9px) rotate(-5deg);
+}
+
+.bienvenida:hover .mascota-gato {
+  transform: translateY(-13px) rotate(5deg);
+}
+
+.ilustracion-huella {
+  position: absolute;
+  top: 5px;
+  right: 12px;
+  color: white;
+  font-size: 32px;
+  opacity: .35;
+  transform: rotate(20deg);
+}
+
+.ilustracion-corazon {
+  position: absolute;
+  top: 42px;
+  left: 20px;
+  color: #ffb5b5;
+  font-size: 24px;
+  opacity: .75;
+  animation: latidoMascota 2s infinite;
+}
+
+@keyframes latidoMascota {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+/* =====================================
+   FRANJA DE IDENTIDAD VETERINARIA
+===================================== */
+
+.identidad-veterinaria {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin: 0 0 23px;
+}
+
+.identidad-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  background: white;
+  border: 1px solid #e9efec;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(30, 70, 60, .035);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.identidad-item:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 24px rgba(30, 70, 60, .10);
+}
+
+.identidad-icono {
+  width: 45px;
+  height: 45px;
+  min-width: 45px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #16866b;
+  background: #e9f6f0;
+  transition: transform .3s ease;
+}
+
+.identidad-item:hover .identidad-icono {
+  transform: rotate(-8deg) scale(1.1);
+}
+
+.identidad-icono svg {
+  width: 24px;
+  height: 24px;
+}
+
+.identidad-icono.icono-azul {
+  color: #5278bd;
+  background: #edf2fc;
+}
+
+.identidad-icono.icono-rosa {
+  color: #c47791;
+  background: #fbedf2;
+}
+
+.identidad-item strong {
+  display: block;
+  color: #34495b;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.identidad-item span {
+  color: #94a0aa;
+  font-size: 10px;
+}
+
+/* Más presencia en las tarjetas */
+.salario-card,
+.resumen-card {
+  border-radius: 20px;
+}
+
+.salario-card:hover {
+  transform: translateY(-8px);
+}
+
+.resumen-card:hover {
+  transform: translateY(-8px);
+}
+
+/* Mascotas decorativas adicionales */
+.panel-informacion::before {
+  content: "🐶";
+  position: absolute;
+  right: 22px;
+  bottom: 15px;
+  font-size: 60px;
+  opacity: .035;
+  pointer-events: none;
+  transform: rotate(-15deg);
+}
+
+.seguridad-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.seguridad-card::after {
+  content: "🐱";
+  position: absolute;
+  right: 100px;
+  bottom: -20px;
+  font-size: 65px;
+  opacity: .055;
+  pointer-events: none;
+}
+
+/* RESPONSIVE */
+@media (max-width: 750px) {
+  .mascotas-ilustracion {
+    right: -35px;
+    opacity: .55;
+    transform: scale(.75);
+    transform-origin: bottom right;
+  }
+
+  .bienvenida-texto {
+    max-width: 80%;
+  }
+
+  .identidad-veterinaria {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 450px) {
+  .mascotas-ilustracion {
+    opacity: .22;
+  }
+
+  .bienvenida-texto {
+    max-width: 100%;
+  }
+}
+
+

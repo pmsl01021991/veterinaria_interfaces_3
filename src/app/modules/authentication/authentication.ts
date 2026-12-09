@@ -110,6 +110,27 @@ export class Authentication {
 
       const documento = resultado.docs[0];
       const user = documento.data();
+      // Verificar si el trabajador se encuentra desactivado
+      const rolesPersonal = [
+        'veterinario',
+        'recepcionista',
+        'asistente'
+      ];
+
+      if (
+        rolesPersonal.includes(user['rol']) &&
+        user['estado'] === false
+      ) {
+        await signOut(this.auth);
+
+        this.mostrarModal(
+          'Acceso restringido',
+          'Tu cuenta laboral se encuentra desactivada. Comunícate con el administrador.',
+          'warning'
+        );
+
+        return;
+      }
 
       const nombreLimpio = this.username.split('@')[0];
 
