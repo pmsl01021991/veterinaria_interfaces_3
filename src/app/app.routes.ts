@@ -11,6 +11,8 @@ import { Adopcion } from './adopcion/adopcion';
 import { DarEnAdopcion } from './adopcion/dar-en-adopcion/dar-en-adopcion';
 import { AdopcionesAdmin } from './adopciones-admin/adopciones-admin';
 import { AdopcionesDisponibles } from './adopcion/adopciones-disponibles/adopciones-disponibles';
+import { GestionPersonal } from './gestion_personal/gestion_personal';
+import { MiSueldo } from './mi_sueldo/mi_sueldo';
 
 export const routes: Routes = [
   { path: '', component: Home },                         // Página principal
@@ -23,6 +25,20 @@ export const routes: Routes = [
   { path: 'historial', component: Historial },
 
   { path: 'expediente/:id', component: Expediente },
+
+  // Gestión de personal: administrador
+  {
+    path: 'gestion_personal',
+    component: GestionPersonal,
+    canActivate: [authGuard]
+  },
+
+  // Consulta de sueldo: trabajadores
+  {
+    path: 'mi_sueldo',
+    component: MiSueldo,
+    canActivate: [authGuard]
+  },
   
   { 
     path: 'adopcion',

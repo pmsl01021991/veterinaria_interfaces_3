@@ -1,11 +1,10 @@
-import { Component, inject, Output, EventEmitter } from '@angular/core';
+import { Component, inject, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../../services/toast.service';
-import { Firestore, collection, addDoc, query, where, getDocs} from '@angular/fire/firestore';
+import { Firestore, collection, doc, setDoc, query, where, getDocs} from '@angular/fire/firestore';
 import { Auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser} from '@angular/fire/auth';
 import Swal from 'sweetalert2';
-
 
 @Component({
   selector: 'app-authentication',
@@ -30,6 +29,7 @@ export class Authentication {
   private firestore = inject(Firestore);
   private auth = inject(Auth);
   private toast = inject(ToastService);
+  private cdr = inject(ChangeDetectorRef);
 
   validarEmail(email: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -200,29 +200,39 @@ export class Authentication {
       usuarioCreado = credencial.user;
 
       // Guardar perfil en Firestore sin almacenar la contraseña
-      const ref = collection(this.firestore, 'usuarios');
-
-      await addDoc(ref, {
+      await setDoc(
+      doc(this.firestore, 'usuarios', usuarioCreado.uid),
+      {
         uid: usuarioCreado.uid,
         username: this.username.trim(),
+        name: this.username.split('@')[0],
         rol: 'cliente'
-      });
+      }
+    );
 
       // Cerrar sesión después del registro
       await signOut(this.auth);
 
-      this.mostrarModal(
-        'Registro completado ✅',
-        'Tu cuenta ha sido creada correctamente.',
-        'success'
-      );
-
+      // Limpiar los campos
       this.username = '';
       this.password = '';
       this.password1 = '';
       this.password2 = '';
       this.error = '';
+      this.termsAccepted = false;
+
+      // Regresar al formulario de inicio de sesión
       this.showRegister = false;
+
+      // Forzar actualización de la interfaz
+      this.cdr.detectChanges();
+
+      // Mostrar confirmación
+      this.mostrarModal(
+        'Registro completado ✅',
+        'Tu cuenta ha sido creada correctamente. Ahora puedes iniciar sesión.',
+        'success'
+      );
 
     } catch (error: any) {
       console.error('Error al registrar:', error);
