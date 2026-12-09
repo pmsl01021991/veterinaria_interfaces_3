@@ -5,6 +5,7 @@ import { provideClientHydration, withEventReplay } from '@angular/platform-brows
 import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
 import { provideFirestore, getFirestore } from '@angular/fire/firestore';
 import { firebaseConfig } from '../firebase.config';
+import { provideAuth, getAuth } from '@angular/fire/auth';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -12,11 +13,8 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideRouter(routes),
     provideClientHydration(withEventReplay()),
-
-    // 🔥 Inicializar Firebase
+    provideAuth(() => getAuth()),
     provideFirebaseApp(() => initializeApp(firebaseConfig)),
-
-    // 🔥 Firestore para leer/escribir la BD
     provideFirestore(() => getFirestore()),
   ]
 };

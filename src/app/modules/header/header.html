@@ -66,6 +66,15 @@
           <a class="nav-link" href="#contactanos">Contáctanos</a>
         </li>
 
+                <!-- Acceso exclusivo para trabajadores -->
+        <li class="nav-item" *ngIf="user && esPersonal()">
+          <a class="nav-link text-success fw-bold"
+            [routerLink]="['/mi-sueldo']">
+            <i class="bi bi-wallet2 me-1"></i>
+            Mi sueldo
+          </a>
+        </li>
+
         <li class="nav-item">
           <a class="nav-link" href="#inicio">Inicio</a>
         </li>
@@ -93,6 +102,14 @@
 
         <li class="nav-item">
           <a class="nav-link" [routerLink]="['/admin']">Panel de Administración</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link text-success fw-bold"
+            [routerLink]="['/salarios']">
+            <i class="bi bi-cash-stack me-1"></i>
+            Salarios del personal
+          </a>
         </li>
       </ng-container>
 

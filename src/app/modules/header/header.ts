@@ -1,3 +1,4 @@
+
 import { Component, OnInit, ElementRef, HostListener } from '@angular/core';
 import { Router, NavigationEnd, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -6,12 +7,20 @@ import { Authentication } from '../authentication/authentication';
 import { filter } from 'rxjs/operators';
 import { ToastService } from '../../services/toast.service';
 
+type UserRole =
+  | 'admin'
+  | 'cliente'
+  | 'veterinario'
+  | 'recepcionista'
+  | 'asistente';
+
 type UserStored = {
-  name?: string;
-  rol?: 'admin' | 'cliente';
+  name: string;
+  rol: UserRole;
   email?: string;
   username?: string;
-  password?: string;
+  uid?: string;
+  id?: string;
 };
 
 @Component({
@@ -25,10 +34,14 @@ export class Header implements OnInit {
   mostrarAuth = false;
   mostrarCalendario = false;
   mostrarSubmenu = false;
-  user: { name: string; rol: 'admin' | 'cliente' } | null = null;
+  user: UserStored | null = null;
   menuAbierto = false;
 
-  constructor(private router: Router, private el: ElementRef<HTMLElement>, private toast: ToastService) {}
+  constructor(
+    private router: Router,
+    private el: ElementRef<HTMLElement>,
+    private toast: ToastService
+  ) {}
 
   ngOnInit(): void {
     this.cargarUsuario();
@@ -37,16 +50,13 @@ export class Header implements OnInit {
       this.abrirAuth();
     });
 
-    // Cierra menú y sube al inicio en cada navegación real
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe(() => {
         this.menuAbierto = false;
-        // usar 'auto' para que suba inmediato y evite parpadeos
         window.scrollTo({ top: 0, behavior: 'auto' });
       });
 
-    // Detecta cambios en localStorage (login/logout en otra pestaña)
     window.addEventListener('storage', () => this.cargarUsuario());
 
     window.addEventListener('usuario-actualizado', () => {
@@ -54,30 +64,25 @@ export class Header implements OnInit {
     });
   }
 
-  // Toggle del hamburguesa
   toggleNavbar(): void {
     this.menuAbierto = !this.menuAbierto;
   }
 
-  // Úsalo en los <a> de menú con (click)="closeMenu()" si quieres cerrar al instante
   closeMenu(): void {
     this.menuAbierto = false;
   }
 
-  // 1) Evita “doble clic” por href="#"
-  // 2) Cierra el menú si haces tap/clic fuera del panel o del botón
   @HostListener('document:click', ['$event'])
   onDocumentClick(e: MouseEvent): void {
     const target = e.target as HTMLElement;
 
-    // Evitar navegación fantasma por enlaces con href="#"
     const anchorHash = target.closest('a[href="#"]') as HTMLAnchorElement | null;
     if (anchorHash) e.preventDefault();
 
-    // Si el menú está abierto y haces clic fuera, ciérralo
     if (this.menuAbierto) {
       const clickedInsidePanel = !!target.closest('#navbarNav');
       const clickedToggler = !!target.closest('.navbar-toggler');
+
       if (!clickedInsidePanel && !clickedToggler) {
         this.menuAbierto = false;
       }
@@ -86,18 +91,47 @@ export class Header implements OnInit {
 
   private cargarUsuario(): void {
     const raw = localStorage.getItem('user');
+
     if (!raw) {
       this.user = null;
       return;
     }
+
     try {
-      const u: UserStored = JSON.parse(raw);
-      const name = u.name ?? u.username ?? (u.email ? u.email.split('@')[0] : '');
-      const rol = (u.rol as 'admin' | 'cliente') ?? (u.username === 'admin@gmail.com' ? 'admin' : 'cliente');
-      this.user = name ? { name, rol } : null;
+      const u = JSON.parse(raw);
+
+      const name =
+        u.name ??
+        u.username ??
+        (u.email ? u.email.split('@')[0] : '');
+
+      const rol: UserRole = u.rol ?? 'cliente';
+
+      this.user = name
+        ? {
+            name,
+            rol,
+            email: u.email,
+            username: u.username,
+            uid: u.uid,
+            id: u.id
+          }
+        : null;
+
     } catch {
       this.user = null;
     }
+  }
+
+  // Verificar si es administrador
+  esAdmin(): boolean {
+    return this.user?.rol === 'admin';
+  }
+
+  // Verificar si pertenece al personal
+  esPersonal(): boolean {
+    return !!this.user &&
+      ['veterinario', 'recepcionista', 'asistente'].includes(this.user.rol);
   }
 
   logout(): void {
@@ -117,13 +151,18 @@ export class Header implements OnInit {
   }
 
   abrirCalendario(event?: Event): void {
-    if (event) event.preventDefault(); // importante para evitar salto por href="#"
+    if (event) event.preventDefault();
+
     const usuarioRegistrado = localStorage.getItem('user');
+
     if (!usuarioRegistrado) {
-      this.toast.warning('Debes iniciar sesión o registrarte antes de separar una cita.');
+      this.toast.warning(
+        'Debes iniciar sesión o registrarte antes de separar una cita.'
+      );
       this.mostrarAuth = true;
       return;
     }
+
     this.router.navigate(['/calendario']).then(() => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -131,26 +170,25 @@ export class Header implements OnInit {
 
   onRegister(form: any): void {
     if (form.valid) {
-      const { email, password, confirmPassword } = form.value;
+      const { password, confirmPassword } = form.value;
+
       if (password !== confirmPassword) {
         this.toast.error('Las contraseñas no coinciden.');
         return;
       }
-      this.toast.success('✅ Cuenta creada correctamente. Ahora puedes iniciar sesión.');
+
+      this.toast.success(
+        '✅ Cuenta creada correctamente. Ahora puedes iniciar sesión.'
+      );
     } else {
       this.toast.warning('Por favor completa todos los campos.');
     }
   }
 
-  esAdmin(): boolean {
-    const user = JSON.parse(localStorage.getItem('user') || 'null');
-    return user?.rol === 'admin';
-  }
-
   irAlAdmin(event?: Event): void {
     if (event) event.preventDefault();
+
     this.mostrarSubmenu = false;
     this.router.navigate(['/admin']);
   }
 }
- 
