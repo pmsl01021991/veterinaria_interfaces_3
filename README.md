@@ -368,3 +368,147 @@ La integración de Angular con Firebase permite contar con una solución web que
 Este proyecto fue desarrollado con fines educativos y académicos.
 
 El código fuente puede ser utilizado con fines didácticos, respetando la autoría correspondiente.
+
+---
+
+## 🛡️ Sistema de seguridad adicional para administradores
+
+Se implementó un segundo nivel de verificación de identidad para las cuentas con rol de **administrador (admin)**, utilizando reconocimiento facial y verificación mediante una frase de seguridad.
+
+Este mecanismo se ejecuta después del inicio de sesión mediante Firebase Authentication, con el objetivo de añadir una comprobación adicional antes de permitir el acceso a la interfaz administrativa.
+
+### 🔐 Métodos de verificación
+
+El sistema contempla dos métodos:
+
+**1. Reconocimiento facial**
+
+- Activación de la cámara del dispositivo.
+- Detección del rostro mediante la biblioteca `@vladmandic/face-api`.
+- Obtención de un descriptor facial para representar las características del rostro.
+- Envío del descriptor al servicio de seguridad de Cloudflare Workers.
+- Comparación con el descriptor facial previamente registrado.
+- Autorización cuando la verificación cumple el umbral de similitud establecido.
+
+**2. Verificación mediante frase de seguridad**
+
+Si el reconocimiento facial no permite verificar la identidad, el sistema ofrece una segunda alternativa mediante una frase de seguridad.
+
+- Activación del reconocimiento de voz del navegador.
+- Captura de la frase pronunciada por el administrador.
+- Transcripción del audio a texto mediante Web Speech API.
+- Envío del texto al servicio de seguridad para comprobar si coincide con la frase registrada.
+- Control de intentos fallidos, con un máximo de tres intentos de verificación.
+
+*Nota: La verificación de voz implementada compara el texto reconocido con una frase secreta registrada. No realiza identificación biométrica de la voz de la persona.*
+
+### 🔊 Asistente de voz JARVIS
+
+Se incorporó una función de asistencia por voz mediante Web Speech Synthesis.
+
+El sistema reproduce mensajes hablados durante el proceso de autenticación:
+
+- Informa al administrador cuando se activa la cámara.
+- Solicita que mire directamente hacia ella para verificar su identidad.
+- Solicita pronunciar la frase de seguridad cuando la verificación facial no resulta exitosa.
+- Reproduce un mensaje de bienvenida cuando se verifica correctamente la identidad del administrador.
+
+La bienvenida se ejecuta tanto cuando la verificación facial es exitosa como cuando se completa correctamente la verificación mediante la frase de seguridad.
+
+### 🔄 Flujo de autenticación del administrador
+
+1. El administrador ingresa su correo electrónico y contraseña.
+2. Firebase Authentication valida sus credenciales.
+3. El sistema consulta su perfil y comprueba que tenga el rol `admin`.
+4. Se inicia el reconocimiento facial.
+5. Si el rostro es verificado correctamente, se autoriza el acceso.
+6. Si no se consigue verificar el rostro, se solicita la frase de seguridad.
+7. Si la frase coincide, se autoriza el acceso.
+8. Si se agotan los tres intentos de verificación de la frase, se cierra la sesión de Firebase y se deniega el acceso a la interfaz.
+
+Los demás roles mantienen su flujo de inicio de sesión habitual.
+
+---
+
+## ☁️ Servicio de seguridad con Cloudflare
+
+Para gestionar las verificaciones adicionales del administrador se implementó un servicio independiente mediante **Cloudflare Workers**, conectado a una base de datos **Cloudflare D1**.
+
+Esta arquitectura permite separar las operaciones de seguridad del frontend desarrollado en Angular.
+
+### Componentes implementados
+
+| Componente | Función |
+|---|---|
+| **Cloudflare Worker** | Procesa las solicitudes de registro y verificación de seguridad. |
+| **Cloudflare D1** | Almacena los registros faciales, la información de las frases de seguridad y los intentos de verificación. |
+| **Firebase Authentication** | Proporciona los tokens de autenticación utilizados para validar la identidad de la cuenta. |
+| **Cloud Firestore** | Permite comprobar el rol del usuario antes de realizar las operaciones administrativas. |
+
+### Endpoints de seguridad
+
+El Worker implementa los siguientes endpoints:
+
+| Endpoint | Método | Función |
+|---|---|---|
+| `/api/admin/verify` | POST | Verificación de autenticación y permisos administrativos. |
+| `/api/admin/face/register` | POST | Registro del descriptor facial del administrador. |
+| `/api/admin/face/verify` | POST | Verificación del rostro registrado. |
+| `/api/admin/voice/register` | POST | Registro de la frase de seguridad. |
+| `/api/admin/voice/verify` | POST | Verificación de la frase pronunciada. |
+
+Las operaciones protegidas requieren un token de Firebase Authentication y una comprobación del rol administrativo.
+
+### Protección de los registros
+
+Se implementaron mecanismos adicionales:
+
+- Cifrado AES-GCM para almacenar el descriptor facial.
+- Generación de hash de la frase de seguridad mediante PBKDF2 con SHA-256.
+- Utilización de salt para el procesamiento de la frase.
+- Control de hasta tres intentos de verificación de voz por sesión de autenticación.
+- Eliminación del registro de intentos de la sesión cuando la frase se verifica correctamente.
+- Limpieza automática de registros antiguos de intentos mediante un activador Cron de Cloudflare.
+
+### Limpieza automática de registros
+
+Se configuró una tarea programada en Cloudflare Workers para eliminar los registros de intentos de verificación con más de 30 días de antigüedad.
+
+La tarea se ejecuta diariamente mediante el siguiente cron:
+
+```text
+0 5 * * *
+```
+
+Esta configuración corresponde a las 05:00 UTC, equivalente a la medianoche en Perú.
+
+La limpieza afecta únicamente a los registros antiguos de intentos y no elimina los registros faciales ni las frases de seguridad almacenadas.
+
+---
+
+## 🗃️ Base de datos Cloudflare D1
+
+Se crearon las siguientes tablas para administrar la información relacionada con la seguridad adicional del administrador:
+
+| Tabla | Propósito |
+|---|---|
+| `administradores_biometria` | Almacena los descriptores faciales cifrados y el estado de registro facial. |
+| `administradores_voz` | Almacena el salt y el hash de la frase de seguridad, además del estado del registro. |
+| `administradores_voz_intentos` | Controla los intentos de verificación asociados al UID y al momento de autenticación de Firebase. |
+
+Esta base de datos funciona de manera independiente de Cloud Firestore y es administrada por el servicio Cloudflare Worker.
+
+---
+
+## 📁 Servicios de seguridad en Angular
+
+Se organizaron los servicios encargados de integrar las funciones de seguridad con el frontend.
+
+| Archivo | Responsabilidad |
+|---|---|
+| `src/app/seguridad/reconocimiento-facial.service.ts` | Carga los modelos faciales, activa la cámara, obtiene descriptores y realiza las solicitudes de verificación facial. |
+| `src/app/seguridad/voz.service.ts` | Gestiona la captura de la frase de seguridad y las solicitudes de registro y verificación mediante Cloudflare Worker. |
+| `src/app/components/authentication/authentication.ts` | Integra los métodos de seguridad con el proceso de inicio de sesión y gestiona los mensajes hablados de JARVIS. |
+
+La integración permite mantener separada la lógica de reconocimiento facial y verificación de voz de la lógica principal de autenticación.
+
