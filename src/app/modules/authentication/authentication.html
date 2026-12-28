@@ -1,10 +1,18 @@
+
 <div class="auth-overlay" *ngIf="mostrarAuth">
   <div class="auth-modal">
-    <button class="close-btn" (click)="cerrarAuth()">×</button>
+
+    <button
+      class="close-btn"
+      *ngIf="estadoSeguridad === 'inactivo'"
+      (click)="cerrarAuth()">
+      ×
+    </button>
 
     <!-- LOGIN -->
-    <div *ngIf="!showRegister">
+    <div *ngIf="!showRegister && estadoSeguridad === 'inactivo'">
       <h2>Iniciar Sesión</h2>
+
       <form (ngSubmit)="handleLogin($event)" #loginForm="ngForm">
         <label>Correo Electrónico</label>
         <input
@@ -24,7 +32,9 @@
 
         <p class="error" *ngIf="error">{{ error }}</p>
 
-        <button type="submit" class="btn-primary">Iniciar Sesión</button>
+        <button type="submit" class="btn-primary">
+          Iniciar Sesión
+        </button>
       </form>
 
       <p class="switch">
@@ -34,8 +44,9 @@
     </div>
 
     <!-- REGISTER -->
-    <div *ngIf="showRegister">
+    <div *ngIf="showRegister && estadoSeguridad === 'inactivo'">
       <h2>Crear Cuenta</h2>
+
       <form (ngSubmit)="handleRegister($event)" #registerForm="ngForm">
         <label>Correo Electrónico</label>
         <input
@@ -75,8 +86,7 @@
         <button
           type="submit"
           class="btn-primary"
-          [disabled]="!termsAccepted"
-        >
+          [disabled]="!termsAccepted">
           Crear Cuenta
         </button>
       </form>
@@ -86,5 +96,48 @@
         <a (click)="handleShowRegister()">Inicia sesión</a>
       </p>
     </div>
+
+    <!-- AUTENTICACIÓN AUTOMÁTICA JARVIS -->
+    <div
+      class="seguridad-container"
+      *ngIf="estadoSeguridad !== 'inactivo'">
+
+      <div class="seguridad-icono">🛡️</div>
+
+      <h2>Seguridad JARVIS</h2>
+
+      <p>{{ mensajeSeguridad }}</p>
+
+      <!-- CÁMARA FACIAL -->
+      <div *ngIf="estadoSeguridad === 'rostro'">
+        <video
+          #videoRostro
+          autoplay
+          muted
+          playsinline>
+        </video>
+        <p class="seguridad-ayuda">
+          Coloca tu rostro frente a la cámara.
+        </p>
+      </div>
+
+      <!-- AUTENTICACIÓN POR VOZ -->
+      <div *ngIf="estadoSeguridad === 'voz'">
+        <div class="voz-animacion">🎙️</div>
+        <p class="seguridad-ayuda">
+          Pronuncia tu frase de seguridad.
+        </p>
+        <p *ngIf="intentosVoz > 0">
+          Intento {{ intentosVoz }} de 3
+        </p>
+      </div>
+
+      <!-- PROCESANDO -->
+      <div *ngIf="estadoSeguridad === 'procesando'">
+        <div class="seguridad-spinner"></div>
+      </div>
+
+    </div>
+
   </div>
 </div>

@@ -1,10 +1,12 @@
-import { Component, inject, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, Output, EventEmitter, ChangeDetectorRef, ElementRef, ViewChild, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../../services/toast.service';
 import { Firestore, collection, doc, setDoc, query, where, getDocs} from '@angular/fire/firestore';
 import { Auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser} from '@angular/fire/auth';
 import Swal from 'sweetalert2';
+import { ReconocimientoFacialService } from '../../seguridad/reconocimiento-facial.service';
+import { VozService } from '../../seguridad/voz.service';
 
 @Component({
   selector: 'app-authentication',
@@ -13,7 +15,20 @@ import Swal from 'sweetalert2';
   templateUrl: './authentication.html',
   styleUrls: ['./authentication.css']
 })
-export class Authentication {
+export class Authentication implements OnDestroy {
+
+  @ViewChild('videoRostro')
+  videoRostro?: ElementRef<HTMLVideoElement>;
+
+  private reconocimientoFacial = inject(ReconocimientoFacialService);
+  private vozService = inject(VozService);
+
+  private streamCamara: MediaStream | null = null;
+
+  estadoSeguridad: 'inactivo' | 'rostro' | 'voz' | 'procesando' = 'inactivo';
+
+  mensajeSeguridad = '';
+  intentosVoz = 0;
 
   @Output() cerrar = new EventEmitter<void>();
 
@@ -63,6 +78,44 @@ export class Authentication {
       timerProgressBar: true
     });
   }
+
+
+  // VOZ DEL ASISTENTE DE SEGURIDAD
+  private hablar(texto: string): Promise<void> {
+    return new Promise((resolve) => {
+      if (!('speechSynthesis' in window)) {
+        resolve();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+
+      const mensaje = new SpeechSynthesisUtterance(texto);
+
+      mensaje.lang = 'es-PE';
+      mensaje.rate = 0.95;
+      mensaje.pitch = 1;
+      mensaje.volume = 1;
+
+      const voces = window.speechSynthesis.getVoices();
+
+      const vozEspanol = voces.find(voz =>
+        voz.lang.toLowerCase().startsWith('es-pe')
+      ) || voces.find(voz =>
+        voz.lang.toLowerCase().startsWith('es')
+      );
+
+      if (vozEspanol) {
+        mensaje.voice = vozEspanol;
+      }
+
+      mensaje.onend = () => resolve();
+      mensaje.onerror = () => resolve();
+
+      window.speechSynthesis.speak(mensaje);
+    });
+  }
+
 
   // -----------------------------------------------------
   // LOGIN CON FIREBASE AUTHENTICATION
@@ -135,57 +188,212 @@ export class Authentication {
       const nombreLimpio = this.username.split('@')[0];
 
       const usuarioLogueado = {
-        ...user,
-        id: documento.id,
-        uid: credencial.user.uid,
-        username: this.username.trim(),
-        email: this.username.trim(),
-        name: user['name'] || nombreLimpio,
-        rol: user['rol']
-      };
+      ...user,
+      id: documento.id,
+      uid: credencial.user.uid,
+      username: this.username.trim(),
+      email: this.username.trim(),
+      name: user['name'] || nombreLimpio,
+      rol: user['rol']
+    };
 
-      // Guardar solamente los datos de sesión, nunca la contraseña
+    // ADMINISTRADOR: exigir reconocimiento facial y voz
+    if (usuarioLogueado['rol'] === 'admin') {
+      this.intentosVoz = 0;
+      await this.iniciarSeguridadAdmin(usuarioLogueado);
+      return;
+    }
+
+   
+    // DEMÁS USUARIOS: acceso normal
+    await this.finalizarAcceso(usuarioLogueado);
+
+        } catch (error: any) {
+          console.error('Error en login:', error);
+
+          if (
+            error.code === 'auth/invalid-credential' ||
+            error.code === 'auth/user-not-found' ||
+            error.code === 'auth/wrong-password'
+          ) {
+            this.mostrarModal(
+              'Error ❌',
+              'Correo o contraseña incorrectos.',
+              'error'
+            );
+          } else if (error.code === 'auth/too-many-requests') {
+            this.mostrarModal(
+              'Demasiados intentos',
+              'Inténtalo nuevamente más tarde.',
+              'warning'
+            );
+          } else {
+            this.mostrarModal(
+              'Error de conexión',
+              'No se pudo completar el inicio de sesión.',
+              'error'
+            );
+          }
+        }
+      }
+  
+    private async finalizarAcceso(usuarioLogueado: any): Promise<void> {
+
+      if (usuarioLogueado['rol'] === 'admin') {
+        await this.hablar('Bienvenido administrador. Identidad verificada. Acceso autorizado.');
+      }
+
+      // 2. Después se guarda la sesión
       localStorage.setItem('user', JSON.stringify(usuarioLogueado));
-
       window.dispatchEvent(new Event('usuario-actualizado'));
 
+      // 3. Finalmente se muestra el mensaje y se cierra el login
       this.mostrarModal(
-        'Inicio de sesión exitoso ✅',
-        `¡Bienvenido ${usuarioLogueado.name}!`,
+        usuarioLogueado['rol'] === 'admin' ? '¡Bienvenido, administrador!' : '¡Bienvenido!',
+        'Inicio de sesión exitoso.',
         'success'
       );
 
       this.cerrarAuth();
       window.dispatchEvent(new Event('storage'));
+    }
 
-    } catch (error: any) {
-      console.error('Error en login:', error);
 
-      if (
-        error.code === 'auth/invalid-credential' ||
-        error.code === 'auth/user-not-found' ||
-        error.code === 'auth/wrong-password'
-      ) {
-        this.mostrarModal(
-          'Error ❌',
-          'Correo o contraseña incorrectos.',
-          'error'
-        );
-      } else if (error.code === 'auth/too-many-requests') {
-        this.mostrarModal(
-          'Demasiados intentos',
-          'Inténtalo nuevamente más tarde.',
-          'warning'
-        );
-      } else {
-        this.mostrarModal(
-          'Error de conexión',
-          'No se pudo completar el inicio de sesión.',
-          'error'
-        );
+private async iniciarSeguridadAdmin(usuarioLogueado: any): Promise<void> {
+  this.estadoSeguridad = 'rostro';
+  this.mensajeSeguridad = 'Verificando identidad facial...';
+  this.cdr.detectChanges();
+
+  try {
+    await new Promise(resolve => setTimeout(resolve, 100));
+
+    const video = this.videoRostro?.nativeElement;
+
+    if (!video) {
+      throw new Error('No se encontró el elemento de video.');
+    }
+
+    this.streamCamara =
+      await this.reconocimientoFacial.iniciarCamara(video);
+      await this.hablar(
+      'Hola administrador. La cámara está activada. Por favor, mira directamente hacia ella para verificar tu identidad.'
+    );
+
+    await this.reconocimientoFacial.cargarModelos();
+
+    for (let intento = 0; intento < 15; intento++) {
+      const descriptor =
+        await this.reconocimientoFacial.obtenerDescriptor(video);
+
+      if (descriptor) {
+        this.estadoSeguridad = 'procesando';
+        this.mensajeSeguridad = 'Comparando reconocimiento facial...';
+        this.cdr.detectChanges();
+
+        const resultado =
+          await this.reconocimientoFacial.verificarRostro(descriptor);
+
+        if (resultado.success && resultado.autorizado === true) {
+          this.detenerCamara();
+          await this.finalizarAcceso(usuarioLogueado);
+          return;
+        }
+
+        break;
       }
+
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+
+  } catch (error) {
+    console.error('Error en reconocimiento facial:', error);
+  }
+
+  this.detenerCamara();
+  await this.iniciarVerificacionVoz(usuarioLogueado);
+}
+
+private async iniciarVerificacionVoz(usuarioLogueado: any): Promise<void> {
+  this.estadoSeguridad = 'voz';
+  this.mensajeSeguridad = 'Di tu frase de seguridad para continuar.';
+  this.cdr.detectChanges();
+  await this.hablar(
+  'No he podido verificar tu rostro. Ahora necesito que pronuncies tu frase de seguridad.'
+);
+
+  while (this.intentosVoz < 3) {
+    try {
+      await this.hablar(
+        'Por favor, pronuncia tu frase de seguridad.'
+      );
+      const captura = await this.vozService.escucharFrase();
+
+      // Si no se pudo reconocer la voz, volver a escuchar.
+      if (!captura.success || !captura.texto.trim()) {
+        this.mensajeSeguridad =
+          captura.message || 'No se pudo reconocer tu voz. Inténtalo nuevamente.';
+
+        this.estadoSeguridad = 'voz';
+        this.cdr.detectChanges();
+
+        // Evitar repetir inmediatamente ante errores del micrófono.
+        await new Promise(resolve => setTimeout(resolve, 800));
+        continue;
+      }
+
+      this.estadoSeguridad = 'procesando';
+      this.mensajeSeguridad = 'Verificando frase de seguridad...';
+      this.cdr.detectChanges();
+
+      const resultado = await this.vozService.verificarFrase(
+        captura.texto
+      );
+
+      if (resultado.success && resultado.autorizado === true) {
+        await this.finalizarAcceso(usuarioLogueado);
+        return;
+      }
+
+      this.intentosVoz++;
+
+      if (this.intentosVoz < 3) {
+        this.estadoSeguridad = 'voz';
+        this.mensajeSeguridad =
+          `Frase incorrecta. Intento ${this.intentosVoz} de 3.`;
+        this.cdr.detectChanges();
+      }
+
+    } catch (error) {
+      console.error('Error en verificación de voz:', error);
+      this.intentosVoz++;
     }
   }
+
+  await signOut(this.auth);
+
+  this.estadoSeguridad = 'inactivo';
+  this.mensajeSeguridad = '';
+  this.intentosVoz = 0;
+
+  this.error = 'No se pudo verificar tu identidad. Acceso denegado.';
+  this.cdr.detectChanges();
+
+  await Swal.fire({
+    icon: 'error',
+    title: 'Acceso denegado',
+    text: 'No se pudo verificar tu identidad. Se ha cerrado la sesión.',
+    confirmButtonText: 'Aceptar'
+  });
+}
+
+private detenerCamara(): void {
+  this.reconocimientoFacial.detenerCamara(this.streamCamara);
+  this.streamCamara = null;
+}
+
+ngOnDestroy(): void {
+  this.detenerCamara();
+}
 
   // -----------------------------------------------------
   // REGISTRO CON FIREBASE AUTHENTICATION + FIRESTORE

@@ -13,6 +13,8 @@ import { AdopcionesAdmin } from './adopciones-admin/adopciones-admin';
 import { AdopcionesDisponibles } from './adopcion/adopciones-disponibles/adopciones-disponibles';
 import { GestionPersonal } from './gestion_personal/gestion_personal';
 import { MiSueldo } from './mi_sueldo/mi_sueldo';
+import { PruebaRostro } from './seguridad/prueba-rostro';
+import { PruebaVoz } from './seguridad/prueba-voz';
 
 export const routes: Routes = [
   { path: '', component: Home },                         // Página principal
@@ -25,6 +27,16 @@ export const routes: Routes = [
   { path: 'historial', component: Historial },
 
   { path: 'expediente/:id', component: Expediente },
+
+  {
+    path: 'prueba-voz',
+    component: PruebaVoz
+  },
+
+  {
+  path: 'prueba-rostro',
+  component: PruebaRostro
+},
 
   // Gestión de personal: solo administrador
   {
@@ -61,7 +73,11 @@ export const routes: Routes = [
   },
   
   // 🔹 Nueva ruta para el panel del administrador
-  { path: 'admin', component: Admin },
+  {
+    path: 'admin',
+    component: Admin,
+    canActivate: [roleGuard(['admin'])]
+  },
 
   { path: 'adopciones-admin', component: AdopcionesAdmin },
 
