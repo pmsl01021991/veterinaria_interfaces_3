@@ -55,24 +55,46 @@ export class ReconocimientoFacialService {
   }
 
   // OBTENER DESCRIPTOR FACIAL
-  async obtenerDescriptor(
-    video: HTMLVideoElement
-  ): Promise<Float32Array | null> {
+async obtenerDescriptor(
+  video: HTMLVideoElement
+): Promise<Float32Array | null> {
 
-    await this.cargarModelos();
+  await this.cargarModelos();
 
-    const resultado = await faceapi
-      .detectSingleFace(
-        video,
-        new faceapi.SsdMobilenetv1Options({
-          minConfidence: 0.5
-        })
-      )
-      .withFaceLandmarks()
-      .withFaceDescriptor();
-
-    return resultado?.descriptor ?? null;
+  // Esperar a que el video tenga dimensiones disponibles
+  if (video.readyState < 2) {
+    await new Promise<void>((resolve) => {
+      video.addEventListener('loadeddata', () => resolve(), { once: true });
+    });
   }
+
+  // Comprobar que la cámara esté entregando imagen
+  if (!video.videoWidth || !video.videoHeight) {
+    console.warn('El video todavía no tiene dimensiones válidas.');
+    return null;
+  }
+
+  const resultado = await faceapi
+    .detectSingleFace(
+      video,
+      new faceapi.SsdMobilenetv1Options({
+        minConfidence: 0.4
+      })
+    )
+    .withFaceLandmarks()
+    .withFaceDescriptor();
+
+  if (!resultado) {
+  console.log('NO SE DETECTÓ EL ROSTRO');
+  console.log('Dimensiones del video:', video.videoWidth, video.videoHeight);
+  return null;
+}
+
+console.log('ROSTRO DETECTADO');
+console.log('Descriptor generado:', resultado.descriptor.length);
+
+return resultado.descriptor;
+}
 
   // OBTENER TOKEN DE FIREBASE
   private async obtenerToken(): Promise<string> {

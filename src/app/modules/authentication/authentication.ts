@@ -260,12 +260,13 @@ export class Authentication implements OnDestroy {
 
 
 private async iniciarSeguridadAdmin(usuarioLogueado: any): Promise<void> {
+
   this.estadoSeguridad = 'rostro';
-  this.mensajeSeguridad = 'Verificando identidad facial...';
+  this.mensajeSeguridad = 'Preparando reconocimiento facial...';
   this.cdr.detectChanges();
 
   try {
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise(resolve => setTimeout(resolve, 300));
 
     const video = this.videoRostro?.nativeElement;
 
@@ -273,43 +274,80 @@ private async iniciarSeguridadAdmin(usuarioLogueado: any): Promise<void> {
       throw new Error('No se encontró el elemento de video.');
     }
 
+    this.mensajeSeguridad = 'Activando cámara...';
+    this.cdr.detectChanges();
+
     this.streamCamara =
       await this.reconocimientoFacial.iniciarCamara(video);
-      await this.hablar(
+
+    await this.hablar(
       'Hola administrador. La cámara está activada. Por favor, mira directamente hacia ella para verificar tu identidad.'
     );
 
+    this.mensajeSeguridad = 'Cargando modelos de reconocimiento facial...';
+    this.cdr.detectChanges();
+
     await this.reconocimientoFacial.cargarModelos();
 
-    for (let intento = 0; intento < 15; intento++) {
+    // Esperar a que la cámara entregue imágenes
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    for (let intento = 1; intento <= 20; intento++) {
+
+      this.mensajeSeguridad =
+        `Buscando tu rostro... Intento ${intento} de 20.`;
+
+      this.cdr.detectChanges();
+
       const descriptor =
         await this.reconocimientoFacial.obtenerDescriptor(video);
 
-      if (descriptor) {
-        this.estadoSeguridad = 'procesando';
-        this.mensajeSeguridad = 'Comparando reconocimiento facial...';
-        this.cdr.detectChanges();
-
-        const resultado =
-          await this.reconocimientoFacial.verificarRostro(descriptor);
-
-        if (resultado.success && resultado.autorizado === true) {
-          this.detenerCamara();
-          await this.finalizarAcceso(usuarioLogueado);
-          return;
-        }
-
-        break;
+      if (!descriptor) {
+        await new Promise(resolve => setTimeout(resolve, 700));
+        continue;
       }
 
-      await new Promise(resolve => setTimeout(resolve, 500));
+      this.estadoSeguridad = 'procesando';
+      this.mensajeSeguridad = 'Rostro detectado. Verificando identidad...';
+      this.cdr.detectChanges();
+
+      const resultado =
+        await this.reconocimientoFacial.verificarRostro(descriptor);
+
+      if (resultado.success && resultado.autorizado === true) {
+        this.detenerCamara();
+        await this.finalizarAcceso(usuarioLogueado);
+        return;
+      }
+
+      this.estadoSeguridad = 'rostro';
+      this.mensajeSeguridad =
+        'Rostro detectado, pero no coincide con el registrado. Reintentando...';
+
+      this.cdr.detectChanges();
+
+      await new Promise(resolve => setTimeout(resolve, 700));
     }
 
+    this.mensajeSeguridad =
+      'No se pudo identificar tu rostro. Continuando con verificación por voz.';
+
+    this.cdr.detectChanges();
+
   } catch (error) {
+
     console.error('Error en reconocimiento facial:', error);
+
+    this.mensajeSeguridad =
+      'Ocurrió un problema con el reconocimiento facial.';
+
+    this.cdr.detectChanges();
+
+    await new Promise(resolve => setTimeout(resolve, 1500));
   }
 
   this.detenerCamara();
+
   await this.iniciarVerificacionVoz(usuarioLogueado);
 }
 
